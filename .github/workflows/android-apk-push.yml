@@ -55,8 +55,9 @@ jobs:
           haxe compile.hxml
 
       - name: Build Lime native helper
+        timeout-minutes: 45
         run: |
-          haxelib run lime rebuild cpp
+          haxelib run lime rebuild cpp -v
 
       - name: Configure Lime for Android
         run: |
