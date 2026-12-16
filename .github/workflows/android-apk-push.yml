@@ -1,0 +1,69 @@
+name: Build FNF Arabic Android APK
+
+on:
+  push:
+    branches:
+      - arabic-android-bootstrap
+    paths:
+      - '.github/workflows/android-apk-push.yml'
+      - 'project.hxp'
+      - 'source/**'
+      - 'assets/**'
+      - 'data/**'
+      - 'hmm.json'
+      - 'haxelib.json'
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Checkout source and public submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build components
+        run: |
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+          yes | sdkmanager --licenses
+
+      - name: Set up Haxe and project dependencies
+        uses: ./.github/actions/setup-haxe
+        with:
+          haxe: '4.3.7'
+          targets: 'android'
+
+      - name: Compile hxcpp helper
+        run: |
+          cd .haxelib/hxcpp/git/tools/hxcpp
+          haxe compile.hxml
+
+      - name: Configure Lime
+        run: |
+          haxelib run lime setup
+          haxelib run lime rebuild android
+
+      - name: Build Android APK
+        run: |
+          haxelib run lime build android -v -release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: fnf-arabic-android-apk
+          path: export/release/android/bin/*.apk
+          if-no-files-found: error
+          retention-days: 14
