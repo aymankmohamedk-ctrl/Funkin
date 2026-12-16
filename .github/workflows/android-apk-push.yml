@@ -6,6 +6,7 @@ on:
       - arabic-android-bootstrap
     paths:
       - '.github/workflows/android-apk-push.yml'
+      - '.github/actions/setup-haxe/**'
       - 'project.hxp'
       - 'source/**'
       - 'assets/**'
