@@ -54,7 +54,11 @@ jobs:
           cd .haxelib/hxcpp/git/tools/hxcpp
           haxe compile.hxml
 
-      - name: Configure Lime
+      - name: Build Lime native helper
+        run: |
+          haxelib run lime rebuild cpp
+
+      - name: Configure Lime for Android
         run: |
           haxelib run lime setup
           haxelib run lime rebuild android
