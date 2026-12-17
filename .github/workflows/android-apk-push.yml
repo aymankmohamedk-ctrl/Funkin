@@ -40,6 +40,8 @@ jobs:
 
       - name: Install Android build components
         run: |
+          sudo apt-get update
+          sudo apt-get install -y libdbus-1-dev
           sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
           yes | sdkmanager --licenses
 
